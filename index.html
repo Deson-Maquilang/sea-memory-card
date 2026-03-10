@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌊 Sea Memory Card · final</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #043548, #1f6a8a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 1rem;
+        }
+
+        .game-screen {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(5, 45, 65, 0.95);
+            backdrop-filter: blur(5px);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            border: 3px solid #64c0e6;
+            box-shadow: 0 25px 35px -10px #001b28;
+        }
+
+        /* ----- INTRO SCREEN (two buttons) ----- */
+        #introScreen {
+            text-align: center;
+        }
+
+        #introScreen.hide {
+            display: none;
+        }
+
+        .sea-icons {
+            font-size: 3.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            color: #feffcf;
+            text-shadow: 4px 4px 0 #004466;
+            letter-spacing: 2px;
+            margin-bottom: 0.8rem;
+        }
+
+        .sub {
+            font-size: 1.6rem;
+            color: #d2f2ff;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .intro-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+
+        .intro-btn {
+            background: #ffd966;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 1rem 2.2rem;
+            border-radius: 4rem;
+            color: #022b40;
+            border: 3px solid #ffe9a7;
+            box-shadow: 0 8px 0 #b27d1a;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            min-width: 220px;
+            justify-content: center;
+        }
+
+        .intro-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #b27d1a;
+        }
+
+        .btn-about {
+            background: #a3d9a5;
+        }
+
+        /* ----- MODE SCREEN (now accessed via Start the Game) ----- */
+        #modeScreen {
+            text-align: center;
+            display: none;
+        }
+
+        #modeScreen.show {
+            display: block;
+        }
+
+        .mode-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+
+        .mode-btn {
+            border: none;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 1rem 2.2rem;
+            border-radius: 4rem;
+            color: #022b40;
+            border: 3px solid #ffe9a7;
+            box-shadow: 0 8px 0 #b27d1a;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .mode-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #b27d1a;
+        }
+
+        .mode-easy { background: #a3d9a5; }
+        .mode-medium { background: #ffd966; }
+        .mode-hard { background: #ffb5a0; }
+
+        .back-btn {
+            background: #c0e0ff;
+            border: none;
+            font-size: 1.5rem;
+            padding: 0.8rem 2rem;
+            border-radius: 3rem;
+            margin-top: 2rem;
+            cursor: pointer;
+            border: 2px solid white;
+            font-weight: bold;
+        }
+
+        /* ----- ABOUT SCREEN ----- */
+        #aboutScreen {
+            text-align: left;
+            display: none;
+            color: #e6f7ff;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 1rem 2rem;
+        }
+
+        #aboutScreen.show {
+            display: block;
+        }
+
+        .about-title {
+            font-size: 2.5rem;
+            color: #feffcf;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            text-shadow: 3px 3px 0 #004466;
+        }
+
+        .about-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 2rem;
+            border: 1px solid #7fd1ff;
+        }
+
+        .about-text p {
+            margin-bottom: 1.2rem;
+        }
+
+        .developers {
+            font-weight: bold;
+            color: #ffd966;
+            font-size: 1.4rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        /* ----- GAME SCREEN ----- */
+        #gameScreen {
+            display: none;
+        }
+
+        #gameScreen.show {
+            display: block;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #0b4f72;
+            padding: 0.8rem 1.5rem;
+            border-radius: 3rem;
+            margin: 1rem 0 1.8rem;
+            border: 2px solid #b5e6ff;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timer-critical {
+            color: #ffb9a6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            perspective: 800px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s;
+            transform-style: preserve-3d;
+            border-radius: 20% 8% 20% 8%;
+            box-shadow: 0 12px 15px -5px #02121f;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20% 8% 20% 8%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid;
+            font-size: 3.5rem;
+        }
+
+        .card-back {
+            background: radial-gradient(circle at 30% 30%, #3ea8d9, #0b5a7a);
+            border-color: #b0e4ff #166185;
+            transform: rotateY(0deg);
+        }
+        .card-back::after {
+            content: "🌊";
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #c2e9ff, #96d6f5);
+            border-color: #faffff #1f7fa8;
+            transform: rotateY(180deg);
+        }
+
+        .message {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 0.8rem;
+            border-radius: 3rem;
+            margin: 0.5rem 0;
+        }
+
+        .win {
+            background: #b0f5c4;
+            color: #003d20;
+            border: 3px solid #0c9c5a;
+        }
+
+        .fail {
+            background: #ffbfb0;
+            color: #520000;
+            border: 3px solid #bc2f2f;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        .tryagain-btn {
+            background: #ffd966;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 0.8rem 2rem;
+            border-radius: 4rem;
+            color: #022b40;
+            border: 3px solid #ffe9a7;
+            box-shadow: 0 6px 0 #b27d1a;
+            cursor: pointer;
+            transition: 0.1s;
+            margin: 0.5rem auto 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .tryagain-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b27d1a;
+        }
+
+        .footer {
+            text-align: right;
+            color: #bde6ff;
+            font-size: 1rem;
+            margin-top: 0.8rem;
+        }
+
+        .center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-screen">
+        <!-- INTRO SCREEN (two buttons: Start the Game & Game All About) -->
+        <div id="introScreen">
+            <div class="sea-icons">🌊 🐠 🌊</div>
+            <h1>🌊 SEA MEMORY CARD</h1>
+            <div class="sub"><span>🐡</span> under the sea challenge <span>🐳</span></div>
+            
+            <div class="intro-buttons">
+                <button class="intro-btn" id="startGameBtn">🌊 START THE GAME</button>
+                <button class="intro-btn btn-about" id="aboutBtn">🌊 GAME ALL ABOUT</button>
+            </div>
+        </div>
+
+        <!-- MODE SCREEN (now the "Start the Game" button leads here) -->
+        <div id="modeScreen">
+            <h1>🎮 SELECT DIFFICULTY</h1>
+            <div class="mode-buttons">
+                <button class="mode-btn mode-easy" id="modeEasy">🌊 EASY · 1:20</button>
+                <button class="mode-btn mode-medium" id="modeMedium">🌊 MEDIUM · 0:50</button>
+                <button class="mode-btn mode-hard" id="modeHard">🌊 HARD · 0:30</button>
+            </div>
+            <button class="back-btn" id="backFromMode">← BACK</button>
+        </div>
+
+        <!-- ABOUT SCREEN -->
+        <div id="aboutScreen">
+            <div class="about-title">📖 ABOUT THE GAME</div>
+            <div class="about-text">
+                <p>Our game is called Sea Memory Card, and it follows the theme Under the Sea. This game is designed to entertain players while also improving their memory and concentration skills. The concept of the game is inspired by the fascinating world under the ocean, where players can see different sea creatures and ocean-related objects displayed on the cards. The main objective of the game is for players to match pairs of cards that contain the same images. By remembering the location of each card, players can successfully find the correct matching pairs.</p>
+                <p>The game has three levels of difficulty: Easy, Medium, and Hard. In the Easy level, there are fewer cards, which makes it easier for players to remember their positions and match them correctly. In the Medium level, the number of cards increases, making the game more challenging and requiring better memory and focus. Finally, in the Hard level, there are many more cards, which makes the game more difficult and tests the player's ability to remember and concentrate even more.</p>
+                <p>The Sea Memory Card game is not only fun but also educational because it helps improve a player's memory, attention, and problem-solving skills. The underwater theme also makes the game visually appealing and enjoyable, especially for players who are interested in sea animals and ocean environments. Through this game, players can enjoy learning while exploring the beauty of the underwater world.</p>
+                <p>This game was created through teamwork, cooperation, and creativity among the developers. The developers of this game are Melbourn Jay B. Dini-ay, Seth Ycot, Gabriel Rusales, Aljun Casas, and Joseph Quiñanola, who are all students from Grade 11 – Onyx. Each member contributed ideas, effort, and collaboration to successfully design and develop this game.</p>
+            </div>
+            <div class="developers">🐚 Grade 11 – Onyx 🐚</div>
+            <button class="back-btn" id="backFromAbout">← BACK</button>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="gameScreen">
+            <div class="stats">
+                <div class="stat"><span>🌊</span> <span id="moves">0</span></div>
+                <div class="stat"><span>🐚</span> <span id="pairs">0</span>/8</div>
+                <div class="stat"><span>⏱️</span> <span id="timer">1:00</span></div>
+            </div>
+
+            <div class="grid" id="grid"></div>
+
+            <div id="resultMessage" class="message hide"></div>
+            
+            <div class="center" id="tryAgainContainer">
+                <button id="tryAgainBtn" class="tryagain-btn hide"><span>🌊</span> TRY AGAIN <span>🌊</span></button>
+            </div>
+
+            <button class="back-btn" id="backToIntroFromGame">← MAIN MENU</button>
+            <div class="footer">🌊 8 pairs · memory challenge 🌊</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Sea animals (8 pairs)
+            const animals = ['🐠', '🐡', '🐙', '🐢', '🐳', '🐬', '🦑', '🪼'];
+            
+            // DOM elements
+            const introScreen = document.getElementById('introScreen');
+            const modeScreen = document.getElementById('modeScreen');
+            const aboutScreen = document.getElementById('aboutScreen');
+            const gameScreen = document.getElementById('gameScreen');
+            
+            const startGameBtn = document.getElementById('startGameBtn');
+            const aboutBtn = document.getElementById('aboutBtn');
+            const backFromMode = document.getElementById('backFromMode');
+            const backFromAbout = document.getElementById('backFromAbout');
+            const backToIntroFromGame = document.getElementById('backToIntroFromGame');
+            
+            const modeEasy = document.getElementById('modeEasy');
+            const modeMedium = document.getElementById('modeMedium');
+            const modeHard = document.getElementById('modeHard');
+            
+            const gridEl = document.getElementById('grid');
+            const movesSpan = document.getElementById('moves');
+            const pairsSpan = document.getElementById('pairs');
+            const timerSpan = document.getElementById('timer');
+            const resultMsg = document.getElementById('resultMessage');
+            const tryAgainBtn = document.getElementById('tryAgainBtn');
+
+            // Game state
+            let cards = [];
+            let flippedCards = [];
+            let lockBoard = false;
+            let moves = 0;
+            let matched = 0;
+            let timeLeft = 60;
+            let timerInterval = null;
+            let gameActive = false;
+            let gameFinished = false;
+            let currentMode = 'medium'; // default
+
+            // Mode time settings
+            const modeTimes = {
+                easy: 80,
+                medium: 50,
+                hard: 30
+            };
+
+            // Shuffle array
+            const shuffle = (arr) => {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            };
+
+            // Create fresh deck
+            const createDeck = () => {
+                let deck = [];
+                animals.forEach((animal, i) => {
+                    deck.push({ id: i, animal, matched: false });
+                    deck.push({ id: i, animal, matched: false });
+                });
+                return shuffle(deck);
+            };
+
+            // Render the game board
+            const renderBoard = () => {
+                let html = '';
+                cards.forEach((card, index) => {
+                    const flipped = card.matched ? 'flipped' : '';
+                    html += `<div class="card ${flipped}" data-index="${index}">
+                        <div class="card-inner">
+                            <div class="card-front">${card.animal}</div>
+                            <div class="card-back"></div>
+                        </div>
+                    </div>`;
+                });
+                gridEl.innerHTML = html;
+
+                // Add click listeners to cards
+                document.querySelectorAll('.card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const idx = card.dataset.index;
+                        handleCardClick(parseInt(idx));
+                    });
+                });
+            };
+
+            // Update stats display
+            const updateStats = () => {
+                movesSpan.textContent = moves;
+                pairsSpan.textContent = matched;
+            };
+
+            // Timer display update
+            const updateTimerDisplay = () => {
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                timerSpan.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                
+                // Add critical class when 10 seconds or less
+                if (timeLeft <= 10) {
+                    timerSpan.classList.add('timer-critical');
+                } else {
+                    timerSpan.classList.remove('timer-critical');
+                }
+            };
+
+            // Stop the timer
+            const stopTimer = () => {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            };
+
+            // Start the timer with current mode time
+            const startTimer = () => {
+                stopTimer();
+                timeLeft = modeTimes[currentMode];
+                updateTimerDisplay();
+                
+                timerInterval = setInterval(() => {
+                    if (!gameActive || gameFinished) return;
+                    
+                    timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (timeLeft <= 0) {
+                        timeLeft = 0;
+                        updateTimerDisplay();
+                        gameActive = false;
+                        gameFinished = true;
+                        lockBoard = true;
+                        stopTimer();
+                        showMessage('fail');
+                        showTryAgain();
+                    }
+                }, 1000);
+            };
+
+            // Show win/lose message
+            const showMessage = (type) => {
+                resultMsg.classList.remove('hide', 'win', 'fail');
+                if (type === 'win') {
+                    resultMsg.classList.add('win');
+                    resultMsg.textContent = '🎉 CONGRATULATIONS! YOU WIN! 🎉';
+                } else {
+                    resultMsg.classList.add('fail');
+                    resultMsg.textContent = '💔 BETTER LUCK NEXT TIME 💔';
+                }
+            };
+
+            // Hide message
+            const hideMessage = () => {
+                resultMsg.classList.add('hide');
+            };
+
+            // Show try again button
+            const showTryAgain = () => {
+                tryAgainBtn.classList.remove('hide');
+            };
+
+            // Hide try again button
+            const hideTryAgain = () => {
+                tryAgainBtn.classList.add('hide');
+            };
+
+            // Check if player has won
+            const checkWin = () => {
+                if (matched === 8 && gameActive && !gameFinished) {
+                    gameActive = false;
+                    gameFinished = true;
+                    lockBoard = true;
+                    stopTimer();
+                    showMessage('win');
+                    hideTryAgain();
+                }
+            };
+
+            // Handle card click
+            const handleCardClick = (index) => {
+                if (!gameActive || lockBoard || gameFinished) return;
+                if (cards[index].matched) return;
+                if (flippedCards.includes(index)) return;
+
+                // Flip card
+                const cardEl = document.querySelectorAll('.card')[index];
+                cardEl.classList.add('flipped');
+                flippedCards.push(index);
+
+                // If two cards are flipped
+                if (flippedCards.length === 2) {
+                    moves++;
+                    movesSpan.textContent = moves;
+                    lockBoard = true;
+
+                    const idx1 = flippedCards[0];
+                    const idx2 = flippedCards[1];
+                    const match = cards[idx1].animal === cards[idx2].animal;
+
+                    if (match) {
+                        // Match found
+                        cards[idx1].matched = true;
+                        cards[idx2].matched = true;
+                        matched++;
+                        pairsSpan.textContent = matched;
+                        flippedCards = [];
+                        lockBoard = false;
+                        checkWin();
+                    } else {
+                        // No match - flip back after delay
+                        setTimeout(() => {
+                            const card1 = document.querySelectorAll('.card')[idx1];
+                            const card2 = document.querySelectorAll('.card')[idx2];
+                            card1.classList.remove('flipped');
+                            card2.classList.remove('flipped');
+                            flippedCards = [];
+                            lockBoard = false;
+                        }, 700);
+                    }
+                }
+            };
+
+            // Reset the game (keep current mode)
+            const resetGame = () => {
+                stopTimer();
+                cards = createDeck();
+                flippedCards = [];
+                lockBoard = false;
+                moves = 0;
+                matched = 0;
+                gameActive = true;
+                gameFinished = false;
+                timeLeft = modeTimes[currentMode];
+                timerSpan.classList.remove('timer-critical');
+                hideMessage();
+                hideTryAgain();
+                renderBoard();
+                updateStats();
+                updateTimerDisplay();
+                startTimer();
+            };
+
+            // Start game with selected mode
+            const startGameWithMode = (mode) => {
+                currentMode = mode;
+                introScreen.style.display = 'none';
+                modeScreen.style.display = 'none';
+                aboutScreen.style.display = 'none';
+                gameScreen.classList.add('show');
+                resetGame();
+            };
+
+            // Navigation: Show intro screen
+            const showIntro = () => {
+                introScreen.style.display = 'block';
+                modeScreen.style.display = 'none';
+                aboutScreen.style.display = 'none';
+                gameScreen.classList.remove('show');
+                stopTimer();
+            };
+
+            // Event Listeners
+            // "START THE GAME" button now shows mode selection
+            startGameBtn.addEventListener('click', () => {
+                introScreen.style.display = 'none';
+                modeScreen.style.display = 'block';
+            });
+
+            aboutBtn.addEventListener('click', () => {
+                introScreen.style.display = 'none';
+                aboutScreen.style.display = 'block';
+            });
+
+            backFromMode.addEventListener('click', showIntro);
+            backFromAbout.addEventListener('click', showIntro);
+            backToIntroFromGame.addEventListener('click', showIntro);
+
+            // Mode selection buttons
+            modeEasy.addEventListener('click', () => {
+                startGameWithMode('easy');
+            });
+
+            modeMedium.addEventListener('click', () => {
+                startGameWithMode('medium');
+            });
+
+            modeHard.addEventListener('click', () => {
+                startGameWithMode('hard');
+            });
+
+            // Try again button
+            tryAgainBtn.addEventListener('click', () => {
+                resetGame();
+            });
+
+            // Initialize
+            cards = createDeck();
+            showIntro(); // Start with intro screen visible
+        })();
+    </script>
+</body>
+</html>
